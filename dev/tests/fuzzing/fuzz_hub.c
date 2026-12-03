@@ -28,7 +28,15 @@ static int sendf(uint8_t tr, uint32_t c, const uint8_t *d, size_t l)
 }
 static void closef(uint8_t tr, uint32_t c) { (void)tr; (void)c; }
 static int persist(const uint8_t *b, size_t l) { (void)b; (void)l; return 0; }
-static char *admin(const char *j, size_t l, const uint8_t *pk) { (void)j; (void)l; (void)pk; return strdup("{\"t\":\"ok\"}"); }
+static char *admin(const char *j, size_t l, const uint8_t *pk)
+{
+    (void)j; (void)l; (void)pk;
+    /* no strdup: it is POSIX, hidden by glibc under -std=c11 */
+    static const char ok[] = "{\"t\":\"ok\"}";
+    char *r = malloc(sizeof(ok));
+    if (r) memcpy(r, ok, sizeof(ok));
+    return r;
+}
 static void ev(gh_event_t e, uint32_t a) { (void)e; (void)a; }
 
 static const char *seeds[] = {
