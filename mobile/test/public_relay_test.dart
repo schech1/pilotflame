@@ -20,6 +20,7 @@ String hx(List<int> b) => b.map((x) => x.toRadixString(16).padLeft(2, '0')).join
 
 void main() {
   final results = <String>[];
+  // ignore: avoid_print
   tearDownAll(() => results.forEach(print));
 
   for (final ep in defaultMqttEndpoints.split(',')) {

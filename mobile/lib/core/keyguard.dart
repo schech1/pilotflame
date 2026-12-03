@@ -3,7 +3,6 @@
 // key whose use requires the app password (or current biometry) – see
 // ios/Runner/KeyGuard.swift. Fail closed on platforms without KeyGuard.
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -113,7 +112,7 @@ class AppLock extends ChangeNotifier {
     if (waitRemaining != null) throw 'Too many attempts. Try again in ${waitRemaining!.inSeconds}s';
     try {
       final mk = await _ch.invokeMethod<Uint8List>('unlockPassword', {'password': password});
-      return _unlocked(mk!);
+      return await _unlocked(mk!);
     } on PlatformException {
       await _setFailures(failures + 1);
       if (failures >= maxFailures) {
@@ -128,7 +127,7 @@ class AppLock extends ChangeNotifier {
     if (!biometricEnabled) return false;
     try {
       final mk = await _ch.invokeMethod<Uint8List>('unlockBiometric', {'reason': 'Pilotflame entsperren'});
-      return _unlocked(mk!);
+      return await _unlocked(mk!);
     } on PlatformException {
       return false;
     }

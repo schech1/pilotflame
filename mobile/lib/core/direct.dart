@@ -75,7 +75,7 @@ class DirectLink {
     p.theirRand = Uint8List.fromList(base64Url.decode(msg['r'] as String));
     p.candidates = [
       for (final c in (msg['c'] as List? ?? const []).cast<String>().take(8))
-        if (_parse(c) case final a?) a,
+        ?_parse(c),
     ];
     await _maybeKey(p);
   }
