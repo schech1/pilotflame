@@ -1,6 +1,6 @@
 # Pilotflame
 
-**A private messenger for your group, with a €5 ESP32 as the off switch.**
+**A private messenger for your group, with a ESP32 as the off switch.**
 
 A small ESP32 board at home is your group's server. Phones talk end-to-end encrypted, and only while the hub says they may: pull its plug and every chat stops and disappears from all phones within seconds. No accounts, no phone numbers, no cloud.
 
