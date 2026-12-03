@@ -1,0 +1,10 @@
+# ---------- ESP32-C3 (e.g. SuperMini): no display, BOOT button GPIO 9, blue LED GPIO 8 ----------
+# Applied automatically for target esp32c3 on top of sdkconfig.defaults.
+CONFIG_GH_HEADLESS=y
+CONFIG_GH_BUTTON_GPIO=9
+CONFIG_GH_LED_ENABLED=y
+CONFIG_GH_LED_GPIO=8
+CONFIG_GH_LED_ACTIVE_LOW=y
+# small boards with a chip antenna: cap TX power (units of 0.25 dBm, 34 = 8.5 dBm)
+CONFIG_GH_WIFI_MAX_TX_POWER=34
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y

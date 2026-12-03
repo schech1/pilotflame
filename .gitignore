@@ -1,0 +1,50 @@
+# --- OS / editors ---
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.iml
+
+# --- notes for coding agents (kept local) ---
+docs/HANDOFF.md
+CLAUDE.md
+AGENTS.md
+.claude/
+.cursor/
+.cursorrules
+
+# --- secrets: never commit ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.p8
+*.mobileprovision
+*.keystore
+*.jks
+deploy/
+**/GoogleService-Info.plist
+mobile/android/key.properties
+mobile/android/local.properties
+
+# --- build output, logs, device captures ---
+/build/
+*.log
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.old
+
+# --- Python ---
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# personal Apple signing team (see mobile/ios/Flutter/Local.xcconfig.example)
+mobile/ios/Flutter/Local.xcconfig
+firmware/build-c3/
+firmware/sdkconfig.c3
+firmware/sdkconfig.c3.old

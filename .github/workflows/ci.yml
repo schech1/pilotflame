@@ -1,0 +1,52 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    name: Core, protocol and app tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host build dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y libsodium-dev pkg-config
+          git clone --depth 1 -b v1.7.18 https://github.com/DaveGamble/cJSON.git "$RUNNER_TEMP/cJSON"
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Python environment
+        run: python -m venv .venv && .venv/bin/pip install pytest cryptography noiseprotocol websockets
+      - name: Firmware core on the host
+        run: CJSON_DIR="$RUNNER_TEMP/cJSON" ./dev/tests/host/build.sh
+      - name: Fuzzer (ASan/UBSan)
+        run: ./build/host/fuzz_hub 40000
+      - name: Python protocol and security tests
+        run: .venv/bin/pytest -q dev/tests
+      - uses: subosito/flutter-action@v2
+        with: { channel: master, cache: true }
+      - name: App analysis and tests (incl. end-to-end against the C hub core)
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test
+
+  firmware:
+    name: Firmware (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.1
+    strategy:
+      matrix:
+        target: [esp32, esp32c3]
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: true }
+      - name: Build
+        shell: bash
+        working-directory: firmware
+        run: |
+          . "$IDF_PATH/export.sh"
+          idf.py -B build-${{ matrix.target }} -D SDKCONFIG=build-${{ matrix.target }}/sdkconfig \
+            -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.development" \
+            set-target ${{ matrix.target }} build

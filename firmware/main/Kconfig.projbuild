@@ -1,0 +1,84 @@
+menu "Pilotflame"
+
+choice GH_PROFILE
+    prompt "Security profile"
+    default GH_PROFILE_DEVELOPMENT
+config GH_PROFILE_DEVELOPMENT
+    bool "Development (debuggable, no eFuse changes, synthetic data only)"
+config GH_PROFILE_PRODUCTION
+    bool "Production (Secure Boot, Flash/NVS encryption, no logs)"
+endchoice
+
+config GH_LOCAL_PORT
+    int "Local WebSocket port"
+    default 8080
+
+config GH_SETUP_SOFTAP
+    bool "Offer secured SoftAP setup in addition to BLE"
+    default n
+    help
+        The app sets up over Bluetooth only. On the classic ESP32 an extra
+        SoftAP costs radio time that Bluetooth needs (coexistence) and makes
+        the setup connection drop.
+
+config GH_WIFI_MAX_TX_POWER
+    int "Wi-Fi max TX power (0.25 dBm units, 0 = driver default)"
+    range 0 84
+    default 34 if IDF_TARGET_ESP32C3
+    default 0
+    help
+        ESP32-C3 SuperMini boards have a badly matched antenna: at full power
+        the access point does not hear the authentication frame and the
+        connection fails with reason 2 (AUTH_EXPIRE). 34 = 8.5 dBm works
+        reliably on these boards. 0 leaves the driver default.
+
+config GH_HEADLESS
+    bool "Board without display (confirm setup with the button)"
+    default y if IDF_TARGET_ESP32C3
+    default n
+    help
+        There is no screen to show a setup or claim code. Setup uses a fixed
+        Bluetooth code and taking ownership (and recovery) requires a short
+        press of the board's button within 2 minutes instead.
+
+config GH_LED_ENABLED
+    bool "Enable status LED patterns"
+    default y if GH_HEADLESS
+    default n
+    help
+        Enable blinking and steady status indications on the configured LED.
+        When disabled, the LED is held off; OLED status remains available.
+
+config GH_LED_GPIO
+    int "Status LED GPIO (-1 = none)"
+    default 8 if IDF_TARGET_ESP32C3
+    default 2
+
+config GH_LED_ACTIVE_LOW
+    bool "Status LED is active low"
+    default y if IDF_TARGET_ESP32C3
+    default n
+
+config GH_BUTTON_GPIO
+    int "Setup button GPIO (active low)"
+    default 9 if IDF_TARGET_ESP32C3
+    default 0
+
+config GH_OLED_SDA
+    int "OLED SDA GPIO (-1 = auto-detect common boards)"
+    default -1
+config GH_OLED_SCL
+    int "OLED SCL GPIO"
+    default -1
+config GH_OLED_RST
+    int "OLED reset GPIO (-1 = none)"
+    default -1
+config GH_OLED_SH1106
+    bool "OLED controller is SH1106 (1.3 inch) instead of SSD1306"
+    default n
+
+config GH_NTP_SERVER
+    string "SNTP server for TLS certificate time checks (empty = off)"
+    default "pool.ntp.org"
+
+endmenu

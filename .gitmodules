@@ -1,0 +1,3 @@
+[submodule "firmware/components/secp256k1/upstream"]
+	path = firmware/components/secp256k1/upstream
+	url = https://github.com/bitcoin-core/secp256k1.git

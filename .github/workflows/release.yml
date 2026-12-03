@@ -1,0 +1,67 @@
+# Push a tag like v0.2.0: builds the development firmware for ESP32 and ESP32-C3,
+# attaches it to a GitHub release and publishes the browser flasher on GitHub Pages
+# (Settings → Pages → Source: GitHub Actions, once).
+name: Release
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.1
+    strategy:
+      matrix:
+        target: [esp32, esp32c3]
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: true }
+      - name: Build and merge into one image (offset 0)
+        shell: bash
+        working-directory: firmware
+        run: |
+          . "$IDF_PATH/export.sh"
+          B=build-${{ matrix.target }}
+          idf.py -B $B -D SDKCONFIG=$B/sdkconfig \
+            -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.development" \
+            set-target ${{ matrix.target }} build
+          idf.py -B $B -D SDKCONFIG=$B/sdkconfig merge-bin -o pilotflame-${{ matrix.target }}.bin
+          cp $B/pilotflame-${{ matrix.target }}.bin ..
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fw-${{ matrix.target }}
+          path: pilotflame-${{ matrix.target }}.bin
+
+  publish:
+    needs: firmware
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: site, merge-multiple: true }
+      - name: Flasher page and manifest
+        run: |
+          cp dev/flasher/index.html site/
+          sed "s/__VERSION__/${GITHUB_REF_NAME}/" dev/flasher/manifest.json > site/manifest.json
+          (cd site && sha256sum pilotflame-*.bin > SHA256SUMS)
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            site/pilotflame-esp32.bin
+            site/pilotflame-esp32c3.bin
+            site/SHA256SUMS
+          body: |
+            Development firmware (not hardened: no Secure Boot or flash encryption). Flash it from the browser:
+            https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+            or with esptool: `esptool.py write_flash 0x0 pilotflame-<chip>.bin`
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: pages
+        uses: actions/deploy-pages@v4

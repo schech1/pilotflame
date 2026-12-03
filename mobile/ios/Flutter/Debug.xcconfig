@@ -1,0 +1,3 @@
+#include "Generated.xcconfig"
+// Personal signing settings (DEVELOPMENT_TEAM = ...) live in this untracked file.
+#include? "Local.xcconfig"

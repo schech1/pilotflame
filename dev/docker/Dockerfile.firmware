@@ -1,0 +1,5 @@
+# Reproducible ESP-IDF build environment (Docker does NOT run on the ESP32).
+FROM espressif/idf:v5.5.1
+RUN apt-get update && apt-get install -y --no-install-recommends libsodium-dev pkg-config && rm -rf /var/lib/apt/lists/*
+ENV IDF_CCACHE_ENABLE=0
+WORKDIR /work

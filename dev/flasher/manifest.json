@@ -1,0 +1,9 @@
+{
+  "name": "Pilotflame hub",
+  "version": "__VERSION__",
+  "new_install_prompt_erase": true,
+  "builds": [
+    { "chipFamily": "ESP32", "parts": [{ "path": "pilotflame-esp32.bin", "offset": 0 }] },
+    { "chipFamily": "ESP32-C3", "parts": [{ "path": "pilotflame-esp32c3.bin", "offset": 0 }] }
+  ]
+}

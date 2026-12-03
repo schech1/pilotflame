@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilotflame – flash your hub</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, -apple-system, sans-serif; }
+  body { max-width: 34rem; margin: 3rem auto; padding: 0 1.25rem; line-height: 1.55; }
+  h1 { font-size: 1.6rem; margin-bottom: .25rem; }
+  .note { padding: .8rem 1rem; border-radius: .6rem; background: color-mix(in srgb, currentColor 8%, transparent); }
+  ol li { margin: .35rem 0; }
+  esp-web-install-button { display: block; margin: 1.5rem 0; }
+</style>
+</head>
+<body>
+<h1>Flash your Pilotflame hub</h1>
+<p>Works in Chrome or Edge on a computer. Connect the ESP32 or ESP32-C3 with a USB data cable.</p>
+<ol>
+  <li>Click <b>Install</b> and pick the board's serial port.</li>
+  <li>First install: allow erasing the device. Updating an existing hub: <b>don't erase</b>, or its group is gone.</li>
+  <li>Open the Pilotflame app and tap <b>Set up a new hub</b>.</li>
+</ol>
+<esp-web-install-button manifest="manifest.json">
+  <span slot="unsupported">This browser can't flash devices. Please use Chrome or Edge on a computer.</span>
+</esp-web-install-button>
+<p class="note">This is a <b>development</b> build: it is not hardened (no Secure Boot or flash encryption) and prints diagnostics over USB.
+Source and checksums: see the project's <i>Releases</i> page on GitHub.</p>
+</body>
+</html>

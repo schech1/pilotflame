@@ -1,0 +1,4 @@
+dependencies:
+  espressif/esp_websocket_client: "^1.4.0"
+  espressif/mdns: "^1.8.0"
+  espressif/libsodium: "^1.0.20"

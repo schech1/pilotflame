@@ -1,0 +1,15 @@
+name: Hardware question
+description: Does Pilotflame run on my board? Pins, displays, flashing
+labels: [hardware]
+body:
+  - type: input
+    id: board
+    attributes:
+      label: Board and chip
+      placeholder: e.g. ESP32-S3 DevKitC, Wemos D1 mini ESP32 …
+    validations: { required: true }
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations: { required: true }

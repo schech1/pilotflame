@@ -1,0 +1,89 @@
+# Pilotflame self-hosted server: MQTT relay between your hub and the phones, plus ntfy
+# for "hub is back online" pushes. Neither sees message content.
+# See README.md in this folder.
+#
+#   cp .env.example .env      # set GH_DOMAIN, then GH_EMAIL, CF_TUNNEL_TOKEN or GH_TUNNEL
+#   ./setup.sh                # generates the password, starts it, prints the app code
+#
+# Two ways to reach it, picked by setup.sh (COMPOSE_PROFILES in .env):
+#   caddy       open ports 80/443/8883, Let's Encrypt certificate, MQTT over TLS, ntfy via HTTPS
+#   cloudflare  no open ports, Cloudflare Tunnel: /mqtt -> MQTT over WebSocket, rest -> ntfy
+#   tunnel      like cloudflare, but your own cloudflared runs elsewhere (other LXC/VM):
+#               MQTT-WebSocket on 9001 and ntfy on 8080 are opened to the local network
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: "none"            # no traffic or access logs
+  ulimits:
+    core: 0
+
+x-mqtt: &mqtt
+  <<: *hardening
+  image: eclipse-mosquitto:2.0.20
+  entrypoint: ["/bin/sh", "/gh/entrypoint.sh"]
+
+services:
+  ntfy:                       # generic pushes (new message, hub online); only gh-* topics are open
+    <<: *hardening
+    image: binwiederhier/ntfy:v2.11.0
+    environment:
+      NTFY_BASE_URL: https://${GH_DOMAIN:?set GH_DOMAIN in .env}
+      NTFY_UPSTREAM: ${GH_NTFY_UPSTREAM-https://ntfy.sh}   # instant iPhone pushes; empty = off
+    entrypoint: ["/bin/sh", "/gh/entrypoint.sh"]
+    ports: ["${GH_BIND:-127.0.0.1}:8080:80"]   # only for an external tunnel (GH_BIND=0.0.0.0)
+    volumes:
+      - ./ntfy:/gh:ro
+      - ntfy_auth:/var/lib/ntfy
+
+  # --- without Cloudflare -------------------------------------------------
+  caddy:                      # TLS certificate (Let's Encrypt) + HTTPS for ntfy
+    <<: *hardening
+    profiles: [caddy]
+    image: caddy:2.8.4-alpine
+    ports: ["80:80", "443:443"]
+    environment:
+      GH_DOMAIN: ${GH_DOMAIN:?set GH_DOMAIN in .env}
+      GH_EMAIL: ${GH_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+
+  mqtt:                       # MQTT over TLS on 8883
+    <<: *mqtt
+    profiles: [caddy]
+    ports: ["8883:8883"]
+    environment:
+      GH_MODE: tls
+      GH_DOMAIN: ${GH_DOMAIN}
+      GH_MQTT_USER: pilotflame
+      GH_MQTT_PASSWORD: ${GH_MQTT_PASSWORD:?run ./setup.sh}
+    volumes:
+      - ./mosquitto:/gh:ro
+      - caddy_data:/caddy:ro
+
+  # --- with a Cloudflare Tunnel -------------------------------------------
+  mqtt-ws:                    # MQTT over WebSocket, reachable only through the tunnel
+    <<: *mqtt
+    profiles: [cloudflare, tunnel]
+    ports: ["${GH_BIND:-127.0.0.1}:9001:9001"] # only for an external tunnel (GH_BIND=0.0.0.0)
+    environment:
+      GH_MODE: websocket
+      GH_MQTT_USER: pilotflame
+      GH_MQTT_PASSWORD: ${GH_MQTT_PASSWORD:?run ./setup.sh}
+    volumes:
+      - ./mosquitto:/gh:ro
+
+  cloudflared:
+    <<: *hardening
+    profiles: [cloudflare]
+    image: cloudflare/cloudflared:2024.12.2
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CF_TUNNEL_TOKEN:-}
+    depends_on: [mqtt-ws, ntfy]
+
+volumes:
+  caddy_data:
+  ntfy_auth:

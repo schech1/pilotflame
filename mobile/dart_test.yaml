@@ -1,0 +1,4 @@
+tags:
+  e2e: {}
+  network:
+    skip: "public internet test – run with: flutter test --tags network"

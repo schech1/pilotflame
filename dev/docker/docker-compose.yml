@@ -1,0 +1,11 @@
+# Reproducible firmware build (Docker does not run on the ESP32):
+#   docker compose -f dev/docker/docker-compose.yml run --rm firmware-builder
+services:
+  firmware-builder:
+    build: { context: ., dockerfile: Dockerfile.firmware }
+    image: pilotflame/firmware-builder:5.5.1
+    volumes: ["../..:/work"]
+    working_dir: /work/firmware
+    environment:
+      SOURCE_DATE_EPOCH: ${SOURCE_DATE_EPOCH:-1764547200}
+    command: ["idf.py", "build"]

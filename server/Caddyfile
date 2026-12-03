@@ -1,0 +1,12 @@
+{
+	email {$GH_EMAIL}
+	admin off
+}
+
+# Certificate for MQTT (8883) and HTTPS for ntfy.
+{$GH_DOMAIN} {
+	log {
+		output discard
+	}
+	reverse_proxy ntfy:80
+}
